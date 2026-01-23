@@ -123,12 +123,14 @@
 // });
 
 const express = require("express");
+const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const compression = require("compression");
 const Message = require("./models/Message");
 const { sendChatMail } = require("./controllers/users");
 const User = require("./models/User");
 
+dotenv.config({ path: "./config/config.env" });
 const PORT = process.env.PORT || 5000;
 const app = express();
 
@@ -142,13 +144,9 @@ app.get("/", (req, res) => {
   res.send("This is EduSaver");
 });
 
-// CORS Middleware
+// CORS Middleware - Allow all origins in production
 app.use((req, res, next) => {
-  const allowedOrigins = ["http://localhost:3000", process.env.FRONTEND_URL];
-  const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin)) {
-    res.header("Access-Control-Allow-Origin", origin);
-  }
+  res.header("Access-Control-Allow-Origin", "*");
   res.header("Access-Control-Allow-Credentials", "true");
   res.header("Access-Control-Allow-Methods", "GET,PUT,POST,DELETE,PATCH,OPTIONS");
   res.header("Access-Control-Allow-Headers", "Content-Type,Authorization,Origin");
@@ -173,8 +171,8 @@ var server = app.listen(PORT, () =>
 
 options = {
   cors: {
-    origin: ["http://localhost:3000", process.env.FRONTEND_URL],
-    credentials: true
+    origin: "*",
+    credentials: false
   }
 };
 const io = require("socket.io")(server, options);
@@ -239,13 +237,18 @@ io.on("connection", async (socket) => {
           fromName: msg.fromName,
           sentAt: message.sentAt,
         });
-        const receiver = await User.findById(message.to);
-        await sendChatMail(
-          receiver.email,
-          receiver.name,
-          message.fromName,
-          `${process.env.FRONTEND_URL}/user/${message.from}`
-        );
+        try {
+          const receiver = await User.findById(message.to);
+          const frontendUrl = process.env.FRONTEND_URL || "https://frontend-edu-saver.vercel.app";
+          await sendChatMail(
+            receiver.email,
+            receiver.name,
+            message.fromName,
+            `${frontendUrl}/user/${message.from}`
+          );
+        } catch (mailErr) {
+          console.log("Error sending mail:", mailErr);
+        }
       }
     } catch (err) {}
   });
