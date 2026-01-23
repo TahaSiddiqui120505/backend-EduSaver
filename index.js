@@ -144,7 +144,7 @@ app.get("/", (req, res) => {
 
 // CORS Middleware
 app.use((req, res, next) => {
-  const allowedOrigins = ["http://localhost:3000", "https://edusaver.netlify.app"];
+  const allowedOrigins = ["http://localhost:3000", process.env.FRONTEND_URL];
   const origin = req.headers.origin;
   if (allowedOrigins.includes(origin)) {
     res.header("Access-Control-Allow-Origin", origin);
@@ -173,7 +173,7 @@ var server = app.listen(PORT, () =>
 
 options = {
   cors: {
-    origin: ["http://localhost:3000", "https://edusaver.netlify.app"],
+    origin: ["http://localhost:3000", process.env.FRONTEND_URL],
     credentials: true
   }
 };
@@ -244,7 +244,7 @@ io.on("connection", async (socket) => {
           receiver.email,
           receiver.name,
           message.fromName,
-          `https://edusaver.netlify.app/user/${message.from}`
+          `${process.env.FRONTEND_URL}/user/${message.from}`
         );
       }
     } catch (err) {}
