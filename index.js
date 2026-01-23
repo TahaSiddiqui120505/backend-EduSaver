@@ -123,7 +123,6 @@
 // });
 
 const express = require("express");
-const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const compression = require("compression");
 const Message = require("./models/Message");
@@ -131,7 +130,6 @@ const { sendChatMail } = require("./controllers/users");
 const User = require("./models/User");
 
 const PORT = process.env.PORT || 5000;
-dotenv.config({ path: "./config/config.env" });
 const app = express();
 
 app.use(compression());
